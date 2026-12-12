@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The World Economy · 1990–2024</title>
+<style>
+  :root{
+    --bg:#0b0f17; --card:#111722; --card2:#0e141e; --line:#1f2937; --line2:#2a3242;
+    --text:#e5e7eb; --muted:#94a3b8; --dim:#64748b;
+    --accent:#5eead4; --accent2:#fbbf24;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font:14px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  header{max-width:1440px;margin:0 auto;padding:26px 24px 14px}
+  .title-row{display:flex;gap:24px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+  h1{font-size:26px;font-weight:650;letter-spacing:-.02em;margin:0}
+  .sub{margin:4px 0 0;color:var(--muted);font-size:12.5px}
+  .sub b{color:var(--text);font-weight:500}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:760px}
+  .chip{border:1px solid var(--line);background:transparent;color:var(--muted);
+    padding:6px 11px;border-radius:999px;font:inherit;font-size:12px;cursor:pointer;
+    transition:background .15s,color .15s,border-color .15s}
+  .chip:hover{color:var(--text);border-color:#3b475c}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:#04211d;font-weight:600}
+  main{max-width:1440px;margin:0 auto;padding:0 24px 40px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:6px 0 14px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .stat .k{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+  .stat .v{font-size:22px;font-weight:600;letter-spacing:-.02em;margin-top:3px;font-variant-numeric:tabular-nums}
+  .stat .n{color:var(--muted);font-size:11.5px;margin-top:2px}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .map-card{grid-column:1;grid-row:1;display:flex;flex-direction:column}
+  .rank-card{grid-column:2;grid-row:1}
+  .line-card{grid-column:1 / -1}
+  .card-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+  h2{font-size:13px;font-weight:600;letter-spacing:.02em;margin:0;color:var(--text)}
+  h2 .hl{color:var(--accent)}
+  .legend{display:flex;align-items:center;gap:8px;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .legend .bar{width:150px;height:8px;border-radius:4px;border:1px solid #0006}
+  svg#map{width:100%;height:auto;display:block;margin-top:6px}
+  .country{stroke:#0b0f17;stroke-width:.5;transition:fill .35s ease;cursor:pointer}
+  .country:hover{stroke:#f8fafc;stroke-width:1.1}
+  .country.sel{stroke:var(--accent2);stroke-width:1.5}
+  .map-foot{display:flex;align-items:center;gap:16px;margin-top:8px;flex-wrap:wrap}
+  .year-control{display:flex;align-items:center;gap:10px;flex:1;min-width:280px}
+  .year-control input[type=range]{flex:1;accent-color:var(--accent);height:4px;cursor:pointer}
+  #yearLabel{font-variant-numeric:tabular-nums;font-size:18px;font-weight:650;min-width:52px;text-align:right}
+  #play{width:30px;height:30px;border-radius:50%;border:1px solid var(--line2);background:var(--card2);
+    color:var(--text);cursor:pointer;font-size:12px;line-height:1}
+  #play:hover{border-color:var(--accent);color:var(--accent)}
+  .coverage{color:var(--dim);font-size:11px}
+  .rank-list{display:flex;flex-direction:column;gap:3px;margin-top:10px}
+  .rank-row{position:relative;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;
+    border:0;background:transparent;color:var(--text);font:inherit;font-size:12px;text-align:left;
+    padding:5px 6px;border-radius:6px;cursor:pointer;overflow:hidden}
+  .rank-row:hover{background:#18202e}
+  .rank-row .nm{position:relative;z-index:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rank-row .vv{position:relative;z-index:1;color:var(--muted);font-variant-numeric:tabular-nums;font-size:11.5px}
+  .rank-row .bg{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#1d4ed855,#5eead422);
+    border-right:2px solid #5eead4aa;transition:width .35s ease;z-index:0}
+  .rank-note{color:var(--dim);font-size:11px;margin-top:10px}
+  svg#line{width:100%;height:auto;display:block}
+  .ghost{border:1px solid var(--line2);background:transparent;color:var(--muted);border-radius:999px;
+    padding:4px 10px;font:inherit;font-size:11px;cursor:pointer}
+  .ghost:hover{color:var(--text);border-color:#3b475c}
+  .hidden{display:none}
+  .tooltip{position:fixed;z-index:50;pointer-events:none;background:#0d1420f2;border:1px solid #2a3242;
+    border-radius:9px;padding:9px 11px;font-size:11.5px;min-width:170px;box-shadow:0 10px 30px #0009;
+    opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}
+  .tooltip.on{opacity:1;transform:none}
+  .tooltip b{font-size:12.5px}
+  .tip-region{display:block;color:var(--dim);font-size:10.5px;margin:1px 0 6px}
+  .tip-row{display:flex;justify-content:space-between;gap:16px;color:var(--muted);margin-top:2px}
+  .tip-row b{color:var(--text);font-weight:500;font-variant-numeric:tabular-nums}
+  .axis{fill:var(--dim);font-size:10.5px;font-variant-numeric:tabular-nums}
+  .gridline{stroke:#1c2534;stroke-width:1}
+  #err{display:none;position:fixed;left:12px;bottom:12px;background:#7f1d1d;color:#fff;padding:8px 12px;
+    border-radius:8px;font-size:12px;z-index:99;max-width:70vw}
+  footer{max-width:1440px;margin:0 auto;padding:0 24px 26px;color:var(--dim);font-size:11px}
+  footer a{color:var(--muted)}
+  @media (max-width:1080px){
+    .grid{grid-template-columns:1fr}
+    .rank-card{grid-column:1;grid-row:2}
+    .line-card{grid-column:1}
+    .stats{grid-template-columns:repeat(2,1fr)}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="title-row">
+    <div>
+      <h1>The World Economy</h1>
+      <p class="sub"><b>1990–2024</b> · 217 countries · World Bank open data · hover a country, click to trace it</p>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+</header>
+<main>
+  <section class="stats" id="stats"></section>
+  <section class="grid">
+    <div class="card map-card">
+      <div class="card-head">
+        <h2 id="mapTitle">GDP</h2>
+        <div class="legend"><span id="legLo"></span><span class="bar" id="legBar"></span><span id="legHi"></span></div>
+      </div>
+      <svg id="map" viewBox="0 0 1000 390" role="img" aria-label="World map coloured by economic indicator"></svg>
+      <div class="map-foot">
+        <div class="year-control">
+          <button id="play" aria-label="Animate years">▶</button>
+          <input id="year" type="range" min="1990" max="2024" step="1" value="2024" aria-label="Year">
+          <div id="yearLabel">2024</div>
+        </div>
+        <div class="coverage" id="coverage"></div>
+      </div>
+    </div>
+    <aside class="card rank-card">
+      <h2 id="rankTitle">Largest economies</h2>
+      <div class="rank-list" id="rank"></div>
+      <div class="rank-note" id="rankNote"></div>
+    </aside>
+    <div class="card line-card">
+      <div class="card-head">
+        <h2 id="lineTitle">World · GDP</h2>
+        <button class="ghost hidden" id="clearSel">clear selection</button>
+      </div>
+      <svg id="line" viewBox="0 0 1000 260" role="img" aria-label="Time series"></svg>
+    </div>
+  </section>
+</main>
+<footer>
+  Data: World Bank open data (World Development Indicators). Boundaries: Natural Earth.
+  Values are nominal US$ where relevant. Missing values are shown in grey. This is a view of reported data, not a model.
+</footer>
+<div class="tooltip" id="tooltip"></div>
+<div id="err"></div>
+<script>
+window.addEventListener("error", e => {
+  const el = document.getElementById("err");
+  el.textContent = "Error: " + e.message;
+  el.style.display = "block";
+});
+
+const DATA = __DATA__;
+const WORLD = __WORLD__;
+
+const YEARS = DATA.years;
+const COUNTRIES = DATA.countries;
+const SERIES = DATA.series;
+const ISO_LIST = Object.keys(COUNTRIES).sort();
+const NS = "http://www.w3.org/2000/svg";
+
+/* ------------------------------------------------------------------ format */
+function fmtMoney(v){
+  if (v == null) return "–";
+  const a = Math.abs(v);
+  if (a >= 1e12) return "$" + (v/1e12).toFixed(2) + "T";
+  if (a >= 1e9)  return "$" + (v/1e9).toFixed(1) + "B";
+  if (a >= 1e6)  return "$" + (v/1e6).toFixed(1) + "M";
+  if (a >= 1e3)  return "$" + (v/1e3).toFixed(1) + "k";
+  return "$" + v.toFixed(0);
+}
+function fmtPop(v){
+  if (v == null) return "–";
+  if (v >= 1e9) return (v/1e9).toFixed(2) + "B";
+  if (v >= 1e6) return (v/1e6).toFixed(1) + "M";
+  if (v >= 1e3) return (v/1e3).toFixed(0) + "k";
+  return v.toFixed(0);
+}
+function fmtPct(v){ return v == null ? "–" : v.toFixed(1) + "%"; }
+function fmtYears(v){ return v == null ? "–" : v.toFixed(1) + " yrs"; }
+
+/* ----------------------------------------------------------------- metrics */
+const METRICS = {
+  gdp:          {label:"GDP",              fmt:fmtMoney, scale:"log"},
+  gdp_pc:       {label:"GDP per capita",   fmt:fmtMoney, scale:"log"},
+  pop:          {label:"Population",       fmt:fmtPop,   scale:"log"},
+  growth:       {label:"Real GDP growth",  fmt:fmtPct,   scale:"div", center:0,  div:"growth"},
+  inflation:    {label:"Inflation",        fmt:fmtPct,   scale:"div", center:2,  div:"infl"},
+  unemployment: {label:"Unemployment",     fmt:fmtPct,   scale:"seq"},
+  trade:        {label:"Trade openness",   fmt:fmtPct,   scale:"seq"},
+  life:         {label:"Life expectancy",  fmt:fmtYears, scale:"seq", weight:"pop"},
+};
+const METRIC_KEYS = Object.keys(METRICS);
+
+const FIXED_DOMAINS = {
+  inflation:    {lo:-5,  hi:25},
+  unemployment: {lo:0,   hi:25},
+  growth:       {lo:-10, hi:10},
+};
+
+const SEQ      = ["#1e3a8a","#0f766e","#14b8a6","#a3e635","#fde047"];
+const DIV_INFL = ["#60a5fa","#334155","#f87171"];
+const DIV_GROW  = ["#f87171","#334155","#34d399"];
+const MISSING  = "#1b2130";
+
+/* -------------------------------------------------------------------- data */
+function val(iso, metric, year){
+  const s = SERIES[metric];
+  if (!s) return null;
+  const c = s[iso];
+  if (!c) return null;
+  const v = c[year];
+  return v === undefined ? null : v;
+}
+function num(iso, metric, year){
+  const v = val(iso, metric, year);
+  return v == null ? null : v;
+}
+function worldValue(metric, year){
+  if (metric === "gdp" || metric === "pop"){
+    let t = 0;
+    for (const iso of ISO_LIST){ const v = num(iso, metric, year); if (v != null) t += v; }
+    return t;
+  }
+  if (metric === "gdp_pc"){
+    let g = 0, p = 0;
+    for (const iso of ISO_LIST){
+      const gv = num(iso,"gdp",year), pv = num(iso,"pop",year);
+      if (gv != null && pv != null){ g += gv; p += pv; }
+    }
+    return p ? g/p : null;
+  }
+  const wm = METRICS[metric].weight === "pop" ? "pop" : "gdp";
+  let s = 0, w = 0;
+  for (const iso of ISO_LIST){
+    const v = num(iso, metric, year);
+    if (v == null) continue;
+    const ww = num(iso, wm, year);
+    const weight = ww == null ? 1 : ww;
+    s += v * weight; w += weight;
+  }
+  return w ? s/w : null;
+}
+
+/* ------------------------------------------------------------------ scales */
+function quantile(sorted, q){
+  if (!sorted.length) return 0;
+  const pos = (sorted.length - 1) * q;
+  const base = Math.floor(pos), rest = pos - base;
+  return sorted[base + 1] !== undefined
+    ? sorted[base] + rest * (sorted[base + 1] - sorted[base])
+    : sorted[base];
+}
+const DOMAINS = {};
+function computeDomains(){
+  for (const m of METRIC_KEYS){
+    if (FIXED_DOMAINS[m]){ DOMAINS[m] = {...FIXED_DOMAINS[m]}; continue; }
+    const vals = [];
+    for (const iso of ISO_LIST)
+      for (const y of YEARS){
+        const v = val(iso, m, y);
+        if (v != null && isFinite(v)) vals.push(v);
+      }
+    vals.sort((a,b) => a-b);
+    let lo = quantile(vals, 0.03), hi = quantile(vals, 0.97);
+    if (METRICS[m].scale === "log"){
+      const pos = vals.find(v => v > 0);
+      lo = Math.max(lo, pos || 1);
+      if (hi <= lo) hi = lo * 10;
+    }
+    if (hi <= lo) hi = lo + 1;
+    DOMAINS[m] = {lo, hi};
+  }
+}
+function tFor(m, v){
+  const {lo, hi} = DOMAINS[m];
+  const cfg = METRICS[m];
+  let t;
+  if (cfg.scale === "log"){
+    t = (Math.log(Math.max(v, 1e-9)) - Math.log(lo)) / (Math.log(hi) - Math.log(lo));
+  } else {
+    t = (v - lo) / (hi - lo);
+  }
+  return Math.max(0, Math.min(1, t));
+}
+function hexToRgb(h){ return [1,3,5].map(i => parseInt(h.slice(i, i+2), 16)); }
+function mix(a, b, t){
+  const A = hexToRgb(a), B = hexToRgb(b);
+  const c = A.map((x, i) => Math.round(x + (B[i]-x)*t));
+  return "rgb(" + c.join(",") + ")";
+}
+function rampColor(stops, t){
+  if (t <= 0) return stops[0];
+  if (t >= 1) return stops[stops.length-1];
+  const x = t * (stops.length - 1);
+  const i = Math.floor(x);
+  return mix(stops[i], stops[i+1], x - i);
+}
+function colorFor(m, v){
+  if (v == null || !isFinite(v)) return MISSING;
+  const cfg = METRICS[m];
+  const t = tFor(m, v);
+  if (cfg.scale === "div") return rampColor(cfg.div === "growth" ? DIV_GROW : DIV_INFL, t);
+  return rampColor(SEQ, t);
+}
+
+/* ------------------------------------------------------------------- state */
+let metric = "gdp";
+let year = 2024;
+let selected = null;
+let playing = null;
+
+/* --------------------------------------------------------------------- dom */
+const $ = id => document.getElementById(id);
+const chipsEl = $("chips");
+const statsEl = $("stats");
+const mapSvg = $("map");
+const lineSvg = $("line");
+const rankEl = $("rank");
+const tip = $("tooltip");
+const yearInput = $("year");
+
+/* -------------------------------------------------------------------- chips */
+for (const m of METRIC_KEYS){
+  const b = document.createElement("button");
+  b.className = "chip" + (m === metric ? " on" : "");
+  b.textContent = METRICS[m].label;
+  b.dataset.metric = m;
+  b.addEventListener("click", () => { metric = m; syncChips(); renderAll(); });
+  chipsEl.appendChild(b);
+}
+function syncChips(){
+  for (const b of chipsEl.children) b.classList.toggle("on", b.dataset.metric === metric);
+}
+
+/* --------------------------------------------------------------------- map */
+const MW = 1000, MH = 390, LAT_TOP = 84, LAT_BOTTOM = -56;
+function project(lon, lat){
+  return [ (lon + 180) / 360 * MW, (LAT_TOP - lat) / (LAT_TOP - LAT_BOTTOM) * MH ];
+}
+const pathEls = {};
+for (const f of WORLD.features){
+  const d = f.rings.map(ring =>
+    "M" + ring.map(([lon, lat]) => {
+      const [x, y] = project(lon, lat);
+      return x.toFixed(1) + "," + y.toFixed(1);
+    }).join("L") + "Z"
+  ).join("");
+  const p = document.createElementNS(NS, "path");
+  p.setAttribute("d", d);
+  p.setAttribute("fill-rule", "evenodd");
+  p.setAttribute("fill", MISSING);
+  p.classList.add("country");
+  p.dataset.iso = f.iso;
+  p.dataset.name = f.name;
+  p.dataset.region = f.region;
+  p.addEventListener("mousemove", ev => showTip(ev, f.iso, f.name, f.region));
+  p.addEventListener("mouseleave", hideTip);
+  p.addEventListener("click", () => select(f.iso, f.name));
+  mapSvg.appendChild(p);
+  (pathEls[f.iso] ||= []).push(p);
+}
+
+function showTip(evt, iso, name, region){
+  const c = COUNTRIES[iso];
+  const v = val(iso, metric, year);
+  const gdp = num(iso, "gdp", year), pop = num(iso, "pop", year);
+  tip.innerHTML =
+    "<b>" + (c ? c.name : name) + "</b>" +
+    "<span class='tip-region'>" + (c ? c.region : (region || "")) + "</span>" +
+    "<div class='tip-row'><span>" + METRICS[metric].label + "</span><b>" +
+      (v == null ? "no data" : METRICS[metric].fmt(v)) + "</b></div>" +
+    "<div class='tip-row'><span>GDP</span><b>" + fmtMoney(gdp) + "</b></div>" +
+    "<div class='tip-row'><span>Population</span><b>" + fmtPop(pop) + "</b></div>";
+  tip.classList.add("on");
+  const pad = 14;
+  let x = evt.clientX + pad, y = evt.clientY + pad;
+  const r = tip.getBoundingClientRect();
+  if (x + r.width > window.innerWidth - 8) x = evt.clientX - r.width - pad;
+  if (y + r.height > window.innerHeight - 8) y = evt.clientY - r.height - pad;
+  tip.style.left = x + "px";
+  tip.style.top = y + "px";
+}
+function hideTip(){ tip.classList.remove("on"); }
+
+function select(iso, name){
+  if (selected === iso){ selected = null; }
+  else { selected = iso; }
+  if (selected && !COUNTRIES[selected] && name)
+    COUNTRIES[selected] = {name, region:"", income:"", lat:null, lon:null};
+  renderAll();
+}
+
+/* ------------------------------------------------------------------- stats */
+function statCard(label, value, note){
+  return "<div class='stat'><div class='k'>" + label + "</div><div class='v'>" + value +
+         "</div><div class='n'>" + note + "</div></div>";
+}
+function renderStats(){
+  const gdp = worldValue("gdp", year);
+  const pop = worldValue("pop", year);
+  const pc  = worldValue("gdp_pc", year);
+  const inf = worldValue("inflation", year);
+  const withGdp = ISO_LIST.filter(iso => num(iso, "gdp", year) != null).length;
+  statsEl.innerHTML =
+    statCard("World GDP", fmtMoney(gdp), "sum of " + withGdp + " countries") +
+    statCard("Population", fmtPop(pop), "sum of reported countries") +
+    statCard("GDP per capita", fmtMoney(pc), "world average") +
+    statCard("Inflation", fmtPct(inf), "GDP-weighted average");
+}
+
+/* ---------------------------------------------------------------------- map */
+function renderMap(){
+  $("mapTitle").textContent = METRICS[metric].label + " · " + year;
+  for (const f of WORLD.features){
+    const els = pathEls[f.iso];
+    if (!els) continue;
+    const col = colorFor(metric, val(f.iso, metric, year));
+    for (const el of els){
+      el.setAttribute("fill", col);
+      el.classList.toggle("sel", selected === f.iso);
+    }
+  }
+  renderLegend();
+  const n = ISO_LIST.filter(iso => num(iso, metric, year) != null).length;
+  $("coverage").textContent = n + " of " + ISO_LIST.length + " countries have " +
+    METRICS[metric].label.toLowerCase() + " data for " + year;
+}
+function renderLegend(){
+  const {lo, hi} = DOMAINS[metric];
+  const cfg = METRICS[metric];
+  const stops = cfg.scale === "div"
+    ? (cfg.div === "growth" ? DIV_GROW : DIV_INFL)
+    : SEQ;
+  $("legBar").style.background = "linear-gradient(90deg," + stops.join(",") + ")";
+  $("legLo").textContent = cfg.fmt(lo);
+  $("legHi").textContent = cfg.fmt(hi);
+}
+
+/* ------------------------------------------------------------------ ranking */
+function renderRank(){
+  const cfg = METRICS[metric];
+  const arr = ISO_LIST
+    .map(iso => ({iso, name: COUNTRIES[iso].name, v: num(iso, metric, year)}))
+    .filter(d => d.v != null)
+    .sort((a, b) => b.v - a.v)
+    .slice(0, 12);
+  $("rankTitle").textContent = "Top 12 · " + cfg.label;
+  rankEl.innerHTML = "";
+  const max = arr.length ? Math.abs(arr[0].v) : 1;
+  for (const d of arr){
+    const row = document.createElement("button");
+    row.className = "rank-row";
+    row.innerHTML =
+      "<span class='bg' style='width:" + Math.max(2, 100 * Math.abs(d.v) / max) + "%'></span>" +
+      "<span class='nm'>" + d.name + "</span>" +
+      "<span class='vv'>" + cfg.fmt(d.v) + "</span>";
+    row.addEventListener("click", () => select(d.iso, d.name));
+    rankEl.appendChild(row);
+  }
+  $("rankNote").textContent = arr.length + " of " + ISO_LIST.length + " countries ranked · click to trace";
+}
+
+/* --------------------------------------------------------------------- line */
+function svgEl(tag, attrs){
+  const el = document.createElementNS(NS, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  return el;
+}
+function seriesFor(iso, m){
+  return YEARS.map(y => iso ? val(iso, m, y) : worldValue(m, y));
+}
+function renderLine(){
+  lineSvg.replaceChildren();
+  const m = metric, cfg = METRICS[m];
+  const vals = seriesFor(selected, m);
+  const name = selected ? (COUNTRIES[selected]?.name || selected) : "World";
+  $("lineTitle").innerHTML = "<span class='hl'>" + name + "</span> · " + cfg.label;
+  $("clearSel").classList.toggle("hidden", !selected);
+
+  const W = 1000, H = 260, M = {l:72, r:18, t:16, b:32};
+  const iw = W - M.l - M.r, ih = H - M.t - M.b;
+
+  const clean = vals.filter(v => v != null && isFinite(v));
+  if (!clean.length){
+    lineSvg.appendChild(svgEl("text", {x: W/2, y: H/2, "text-anchor":"middle", class:"axis"}))
+      .textContent = "No data for this selection";
+    return;
+  }
+  let lo = Math.min(...clean), hi = Math.max(...clean);
+  if (hi === lo){ hi = lo + 1; lo -= 1; }
+  const pad = (hi - lo) * 0.08;
+  lo -= pad; hi += pad;
+
+  const x = i => M.l + (i / (YEARS.length - 1)) * iw;
+  const y = v => M.t + (1 - (v - lo) / (hi - lo)) * ih;
+
+  // grid + y axis
+  const ticks = 5;
+  for (let k = 0; k < ticks; k++){
+    const v = lo + (hi - lo) * k / (ticks - 1);
+    const yy = y(v);
+    lineSvg.appendChild(svgEl("line", {x1:M.l, x2:W-M.r, y1:yy, y2:yy, class:"gridline"}));
+    const t = svgEl("text", {x:M.l-8, y:yy+3.5, "text-anchor":"end", class:"axis"});
+    t.textContent = cfg.fmt(v);
+    lineSvg.appendChild(t);
+  }
+  // x axis
+  for (let i = 0; i < YEARS.length; i += 5){
+    const t = svgEl("text", {x:x(i), y:H-10, "text-anchor":"middle", class:"axis"});
+    t.textContent = YEARS[i];
+    lineSvg.appendChild(t);
+  }
+
+  const color = selected ? "#fbbf24" : "#5eead4";
+  // area + line, split on gaps
+  let seg = [];
+  const flush = () => {
+    if (seg.length > 1){
+      const d = seg.map(([i, v], k) => (k ? "L" : "M") + x(i).toFixed(1) + "," + y(v).toFixed(1)).join("");
+      const area = d + "L" + x(seg[seg.length-1][0]).toFixed(1) + "," + (M.t+ih) +
+                       "L" + x(seg[0][0]).toFixed(1) + "," + (M.t+ih) + "Z";
+      lineSvg.appendChild(svgEl("path", {d: area, fill: color, opacity: 0.10}));
+      lineSvg.appendChild(svgEl("path", {d, fill:"none", stroke: color, "stroke-width":2,
+        "stroke-linejoin":"round", "stroke-linecap":"round"}));
+    }
+    seg = [];
+  };
+  vals.forEach((v, i) => {
+    if (v == null || !isFinite(v)){ flush(); return; }
+    seg.push([i, v]);
+  });
+  flush();
+
+  // current year marker
+  const i = YEARS.indexOf(year);
+  const v = vals[i];
+  lineSvg.appendChild(svgEl("line", {x1:x(i), x2:x(i), y1:M.t, y2:M.t+ih,
+    stroke:"#e5e7eb", "stroke-width":1, "stroke-dasharray":"3 4", opacity:0.35}));
+  if (v != null && isFinite(v)){
+    lineSvg.appendChild(svgEl("circle", {cx:x(i), cy:y(v), r:4, fill:color, stroke:"#0b0f17", "stroke-width":2}));
+    const t = svgEl("text", {x:x(i) + (i > YEARS.length - 8 ? -8 : 8), y:y(v) - 9,
+      "text-anchor": i > YEARS.length - 8 ? "end" : "start", class:"axis"});
+    t.textContent = cfg.fmt(v);
+    lineSvg.appendChild(t);
+  }
+}
+
+/* -------------------------------------------------------------------- render */
+function renderAll(){
+  renderStats();
+  renderMap();
+  renderRank();
+  renderLine();
+  $("yearLabel").textContent = year;
+  yearInput.value = year;
+}
+
+/* ----------------------------------------------------------------- controls */
+yearInput.addEventListener("input", () => { year = +yearInput.value; stopPlay(); renderAll(); });
+$("play").addEventListener("click", togglePlay);
+$("clearSel").addEventListener("click", () => { selected = null; renderAll(); });
+
+function togglePlay(){
+  if (playing) { stopPlay(); return; }
+  if (year >= YEARS[YEARS.length - 1]) year = YEARS[0];
+  $("play").textContent = "❚❚";
+  playing = setInterval(() => {
+    if (year >= YEARS[YEARS.length - 1]) { stopPlay(); return; }
+    year++;
+    renderAll();
+  }, 550);
+}
+function stopPlay(){
+  if (!playing) return;
+  clearInterval(playing);
+  playing = null;
+  $("play").textContent = "▶";
+}
+
+/* ---------------------------------------------------------------------- init */
+computeDomains();
+renderAll();
+</script>
+</body>
+</html>
