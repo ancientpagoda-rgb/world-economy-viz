@@ -5,6 +5,9 @@ from World Bank open data (217 countries, 1990–2024) and Natural Earth
 boundaries. Open `world_economy.html` in any browser - no server, internet or
 dependencies needed.
 
+**Live:** <https://world-economy-viz.ancientpagoda.workers.dev>
+**Code:** <https://github.com/ancientpagoda-rgb/world-economy-viz>
+
 ## What you can do
 
 - **Eight indicators**: GDP, GDP per capita, population, real GDP growth,
@@ -35,6 +38,8 @@ dependencies needed.
 python3 fetch_data.py      # needs internet
 python3 prepare_map.py     # needs internet
 python3 build_viz.py
+mkdir -p dist && cp world_economy.html dist/index.html
+wrangler deploy            # Cloudflare Workers static assets
 ```
 
 ## Data notes and caveats

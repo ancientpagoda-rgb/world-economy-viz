@@ -1,0 +1,8 @@
+{
+  // Cloudflare Workers static-assets deployment for the visualization.
+  "name": "world-economy-viz",
+  "compatibility_date": "2026-12-12",
+  "assets": {
+    "directory": "./dist"
+  }
+}
