@@ -1,57 +1,70 @@
-# The World Economy, 1990–2024
+# The World Economy
 
-An interactive, self-contained visualization of the real world economy built
-from World Bank open data (217 countries, 1990–2024) and Natural Earth
-boundaries. Open `world_economy.html` in any browser - no server, internet or
-dependencies needed.
+Two interactive, self-contained visualizations of the real world economy,
+built from World Bank open data (217 countries, 1990–2024), UN Comtrade
+bilateral trade and Natural Earth boundaries. Open either HTML file in a
+browser - no server, internet or dependencies needed.
 
 **Live:** <https://world-economy-viz.ancientpagoda.workers.dev>
 **Code:** <https://github.com/ancientpagoda-rgb/world-economy-viz>
 
-## What you can do
+- `world_economy.html` / `index.html` - the country overview: GDP, GDP per
+  capita, population, growth, inflation, unemployment, trade openness and life
+  expectancy on an animated world map.
+- `flows.html` - flows, firms and people:
+  - **Trade flows**: animated bilateral goods-trade arcs between major
+    economies, coloured by exporter region; click a country for its export and
+    import profile and partners.
+  - **Capital**: FDI inflows/outflows, remittances received, ODA received.
+  - **Corporations**: stock-market capitalization, market cap/GDP, credit to
+    the private sector, manufacturing share.
+  - **Households**: Gini index, income share of the top 10% and bottom 10%,
+    poverty headcount, real GDP per capita.
+  - **Resources**: natural-resource rents, fuel exports, ores and metals
+    exports.
 
-- **Eight indicators**: GDP, GDP per capita, population, real GDP growth,
-  inflation, unemployment, trade openness, life expectancy.
-- **Animated world map**: drag the year slider or press ▶ to watch 35 years of
-  change; the choropleth uses a fixed colour scale per indicator so colours are
-  comparable across years.
-- **Hover** any country for its value, GDP and population.
-- **Click** a country (on the map or in the ranking) to trace its time series;
-  click again to clear.
-- **World stat cards** show the current year's totals and averages.
-- **Coverage note** tells you how many countries report the selected indicator.
+Each indicator view has a choropleth, a top-12 ranking and a time series; the
+year slider animates the data and clicking a country traces it.
 
 ## Files
 
 | File | Purpose |
 | --- | --- |
-| `world_economy.html` | The finished visualization (~1 MB, data embedded) |
-| `fetch_data.py` | Downloads the indicators from the World Bank API into `data.json` |
-| `prepare_map.py` | Downloads and simplifies Natural Earth boundaries into `world.geo.json` |
-| `build_viz.py` | Injects the data into `template.html` and writes `world_economy.html` |
-| `template.html` | The HTML/CSS/JS of the visualization |
-| `data.json`, `world.geo.json` | Cached inputs |
+| `world_economy.html`, `flows.html` | The finished visualizations (data embedded) |
+| `template.html` | HTML/CSS/JS of the country overview |
+| `flows_template.html` | HTML/CSS/JS of the flows page |
+| `fetch_data.py` | Core World Bank indicators -> `data.json` |
+| `fetch_extra.py` | Capital/firms/households/resources indicators -> `extra_data.json` |
+| `fetch_trade.py` | Bilateral goods trade from UN Comtrade -> `trade_raw.json` |
+| `prepare_map.py` | Download and simplify Natural Earth boundaries -> `world.geo.json` |
+| `prepare_trade.py` | Clean the Comtrade download -> `trade.json` |
+| `build_viz.py` | Inject the data into the templates and write `dist/` |
+| `data.json`, `extra_data.json`, `trade.json`, `world.geo.json` | Cached inputs |
 
 ## Rebuild
 
 ```bash
 python3 fetch_data.py      # needs internet
+python3 fetch_extra.py     # needs internet
+python3 fetch_trade.py     # needs internet; Comtrade has a daily quota
 python3 prepare_map.py     # needs internet
+python3 prepare_trade.py
 python3 build_viz.py
-mkdir -p dist && cp world_economy.html dist/index.html
-wrangler deploy            # Cloudflare Workers static assets
+wrangler deploy            # Cloudflare Workers static assets (dist/)
 ```
 
 ## Data notes and caveats
 
-- Source: World Bank World Development Indicators, via the open API
-  (<https://data.worldbank.org>). Boundaries: Natural Earth (110m).
-- GDP and GDP per capita are **nominal US$**, so they mix real growth, inflation
-  and exchange-rate movements; use *real GDP growth* for the real-economy view.
-- World aggregates are sums (GDP, population) or GDP/population-weighted
-  averages (rates, life expectancy) over the countries that report data.
-- Missing data is shown in grey - coverage varies by indicator (e.g. inflation
-  is reported by 176 of 217 countries in 2024).
-- Some small states are not in the 110m boundary file; they still appear in the
-  ranking and can be selected there.
-- The map shows reported national statistics, not a model or a forecast.
+- Sources: World Bank World Development Indicators (<https://data.worldbank.org>),
+  UN Comtrade public API, Natural Earth (110m boundaries).
+- GDP and GDP per capita are **nominal US$**; use *real GDP growth* for the
+  real-economy view. Some indicators (FDI, market cap) are also nominal.
+- Trade flows are the exports reported by 40 major trading countries (fewer if
+  the Comtrade quota cuts a download short). Imports are mirror data, so trade
+  with non-reporting countries is undercounted. Values are in current US$.
+- Survey indicators (Gini, income shares, poverty) show the latest available
+  survey within the 10 years before the selected year; the tooltip shows the
+  survey year.
+- Missing data is grey. World aggregates are sums (GDP, population,
+  remittances, ...) or GDP/population-weighted averages (rates, shares).
+- The map shows reported statistics, not a model or a forecast.
