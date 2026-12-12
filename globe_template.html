@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The World Economy · Money on a Globe</title>
+<style>
+  :root{
+    --bg:#0b0f17; --card:#111722; --card2:#0e141e; --line:#1f2937; --line2:#2a3242;
+    --text:#e5e7eb; --muted:#94a3b8; --dim:#64748b;
+    --accent:#5eead4; --accent2:#fbbf24;
+    --private:#2dd4bf; --gov:#fbbf24; --foreign:#60a5fa; --other:#a78bfa;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font:14px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  header{max-width:1440px;margin:0 auto;padding:26px 24px 12px;display:flex;
+    justify-content:space-between;gap:24px;align-items:flex-end;flex-wrap:wrap}
+  h1{font-size:26px;font-weight:650;letter-spacing:-.02em;margin:0}
+  .sub{margin:4px 0 0;color:var(--muted);font-size:12.5px}
+  .sub b{color:var(--text);font-weight:500}
+  .links{display:flex;gap:14px;font-size:12px}
+  .links a{color:var(--accent);text-decoration:none}
+  .links a:hover{text-decoration:underline}
+  main{max-width:1440px;margin:0 auto;padding:0 24px 40px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:6px 0 12px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+  .stat .k{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+  .stat .v{font-size:21px;font-weight:600;letter-spacing:-.02em;margin-top:3px;font-variant-numeric:tabular-nums;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .n{color:var(--muted);font-size:11.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .toolbar{display:flex;align-items:center;gap:14px;margin:0 0 14px;flex-wrap:wrap}
+  .year-control{display:flex;align-items:center;gap:10px;flex:1;min-width:280px}
+  .year-control input[type=range]{flex:1;accent-color:var(--accent);height:4px;cursor:pointer}
+  #yearLabel{font-variant-numeric:tabular-nums;font-size:18px;font-weight:650;min-width:52px;text-align:right}
+  #play{width:30px;height:30px;border-radius:50%;border:1px solid var(--line2);background:var(--card2);
+    color:var(--text);cursor:pointer;font-size:12px;line-height:1}
+  #play:hover{border-color:var(--accent);color:var(--accent)}
+  .toggle{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;cursor:pointer;user-select:none}
+  .toggle input{accent-color:var(--accent)}
+  .coverage{color:var(--dim);font-size:11px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+  .globe-card{position:relative;padding:8px}
+  canvas#globe{display:block;width:100%;cursor:grab;border-radius:10px}
+  canvas#globe:active{cursor:grabbing}
+  .globe-legend{display:flex;gap:16px;flex-wrap:wrap;padding:6px 10px 4px;font-size:11px;color:var(--muted)}
+  .globe-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+  .panel{display:flex;flex-direction:column;min-height:520px}
+  .panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .panel-head .big{font-size:17px;font-weight:600}
+  .panel-sub{color:var(--muted);font-size:11.5px;margin:3px 0 12px}
+  .panel-sub b{color:var(--text);font-weight:500;font-variant-numeric:tabular-nums}
+  .ccy{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:999px;
+    padding:2px 8px;font-size:11px;color:var(--muted);margin-left:6px}
+  .ccy .sym{color:var(--text);font-weight:600}
+  .kv{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:12px;margin:8px 0}
+  .kv span{color:var(--muted)}
+  .kv b{font-weight:500;font-variant-numeric:tabular-nums}
+  .kv .neg{color:#f87171}
+  .split{display:flex;height:12px;border-radius:6px;overflow:hidden;background:#1b2130;margin:10px 0 6px}
+  .split div{height:100%}
+  .split .p{background:var(--private)} .split .g{background:var(--gov)} .split .f{background:var(--foreign)}
+  .split .u{background:var(--other)}
+  .dest-legend{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--muted)}
+  .dest-legend .row{display:flex;justify-content:space-between;gap:10px}
+  .dest-legend .row b{color:var(--text);font-weight:500;font-variant-numeric:tabular-nums}
+  .mini-title{color:var(--dim);font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;margin:16px 0 4px}
+  .list-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:5px 6px;
+    border-radius:6px;font-size:12px;cursor:pointer}
+  .list-row:hover{background:#18202e}
+  .list-row .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .list-row .nm i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px}
+  .list-row .vv{color:var(--muted);font-variant-numeric:tabular-nums;font-size:11.5px}
+  .ghost{border:1px solid var(--line2);background:transparent;color:var(--muted);border-radius:999px;
+    padding:3px 10px;font:inherit;font-size:11px;cursor:pointer}
+  .ghost:hover{color:var(--text);border-color:#3b475c}
+  .note{color:var(--dim);font-size:10.5px;line-height:1.5;margin-top:14px}
+  .tooltip{position:fixed;z-index:50;pointer-events:none;background:#0d1420f2;border:1px solid #2a3242;
+    border-radius:9px;padding:9px 11px;font-size:11.5px;min-width:170px;box-shadow:0 10px 30px #0009;
+    opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}
+  .tooltip.on{opacity:1;transform:none}
+  .tooltip b{font-size:12.5px}
+  .tip-region{display:block;color:var(--dim);font-size:10.5px;margin:1px 0 6px}
+  .tip-row{display:flex;justify-content:space-between;gap:16px;color:var(--muted);margin-top:2px}
+  .tip-row b{color:var(--text);font-weight:500;font-variant-numeric:tabular-nums}
+  #err{display:none;position:fixed;left:12px;bottom:12px;background:#7f1d1d;color:#fff;padding:8px 12px;
+    border-radius:8px;font-size:12px;z-index:99;max-width:70vw}
+  footer{max-width:1440px;margin:0 auto;padding:0 24px 26px;color:var(--dim);font-size:11px}
+  footer a{color:var(--muted)}
+  @media (max-width:1080px){
+    .layout{grid-template-columns:1fr}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .panel{min-height:0}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>The World Economy</h1>
+    <p class="sub">Money creation &amp; flows · <b>1990–2024</b> · World Bank + UN Comtrade · drag the globe, click a country</p>
+  </div>
+  <nav class="links">
+    <a href="world_economy.html">country overview</a>
+    <a href="flows.html">flows explorer</a>
+  </nav>
+</header>
+<main>
+  <section class="stats" id="stats"></section>
+  <div class="toolbar">
+    <div class="year-control">
+      <button id="play" aria-label="Animate years">▶</button>
+      <input id="year" type="range" min="0" max="34" step="1" value="34" aria-label="Year">
+      <div id="yearLabel">2024</div>
+    </div>
+    <label class="toggle"><input type="checkbox" id="toggleMoney" checked> money creation</label>
+    <label class="toggle"><input type="checkbox" id="toggleTrade" checked> trade flows</label>
+    <div class="coverage" id="coverage"></div>
+  </div>
+  <section class="layout">
+    <div class="card globe-card">
+      <canvas id="globe" role="img" aria-label="Interactive globe of money creation and trade flows"></canvas>
+      <div class="globe-legend">
+        <span><i style="background:var(--private)"></i>to firms &amp; households</span>
+        <span><i style="background:var(--gov)"></i>to government</span>
+        <span><i style="background:var(--foreign)"></i>to foreign assets</span>
+        <span><i style="background:var(--other)"></i>no breakdown</span>
+        <span><i style="background:#94a3b8"></i>trade particle = exporter's currency</span>
+      </div>
+    </div>
+    <aside class="card panel" id="panel"></aside>
+  </section>
+</main>
+<footer>
+  Money: broad money and its components, World Bank / IMF monetary survey. Trade: UN Comtrade exports from major reporters.
+  Boundaries: Natural Earth. Money values are converted to US$ with current GDP. <a href="https://data.worldbank.org">data.worldbank.org</a>
+</footer>
+<div class="tooltip" id="tooltip"></div>
+<div id="err"></div>
+<script>
+window.addEventListener("error", e => {
+  const el = document.getElementById("err");
+  el.textContent = "Error: " + e.message;
+  el.style.display = "block";
+});
+
+const DATA = __DATA__;
+const WORLD = __WORLD__;
+const TRADE = __TRADE__;
+const CURRENCIES = __CURRENCIES__;
+
+const YEARS = DATA.years;
+const COUNTRIES = DATA.countries;
+const SERIES = DATA.series;
+Object.assign(COUNTRIES, TRADE.extraCountries || {});
+const ISO_LIST = Object.keys(COUNTRIES).sort();
+
+/* ------------------------------------------------------------------ format */
+function fmtMoney(v){
+  if (v == null) return "–";
+  const sign = v < 0 ? "-" : "";
+  const a = Math.abs(v);
+  if (a >= 1e12) return sign + "$" + (a/1e12).toFixed(2) + "T";
+  if (a >= 1e9)  return sign + "$" + (a/1e9).toFixed(1) + "B";
+  if (a >= 1e6)  return sign + "$" + (a/1e6).toFixed(1) + "M";
+  if (a >= 1e3)  return sign + "$" + (a/1e3).toFixed(1) + "k";
+  return sign + "$" + a.toFixed(0);
+}
+function fmtPct(v){ return v == null ? "–" : v.toFixed(1) + "%"; }
+
+function exact(iso, m, y){
+  const c = SERIES[m] && SERIES[m][iso];
+  if (!c) return null;
+  const v = c[y];
+  return v === undefined ? null : v;
+}
+
+/* ------------------------------------------------------------- money data */
+// Per country and year: money stock and where it sits, all in US$.
+// Identity: broad money = net domestic credit + net foreign assets,
+//           net domestic credit = credit to private sector + claims on government.
+const MONEY = {};
+for (const iso of ISO_LIST){
+  const out = {};
+  for (const y of YEARS){
+    const bm = exact(iso, "broad_money", y);
+    const gdp = exact(iso, "gdp", y);
+    if (bm == null || gdp == null) continue;
+    const m2 = bm / 100 * gdp;
+    const pc = exact(iso, "private_credit", y);
+    const ndc = exact(iso, "net_domestic_credit", y);
+    const res = exact(iso, "reserves", y);
+    out[y] = {
+      m2, gdp,
+      priv: pc == null ? null : pc / 100 * gdp,
+      ndc:  ndc == null ? null : ndc / 100 * gdp,
+      nfa:  ndc == null ? null : m2 - ndc / 100 * gdp,
+      gov:  (ndc == null || pc == null) ? null : (ndc - pc) / 100 * gdp,
+      res:  res == null ? null : res,
+    };
+  }
+  const ys = Object.keys(out).map(Number).sort((a,b) => a-b);
+  for (const y of ys){
+    const cur = out[y], prev = out[y-1];
+    if (!prev) continue;
+    cur.minted = cur.m2 - prev.m2;
+    cur.dPriv = (cur.priv != null && prev.priv != null) ? cur.priv - prev.priv : null;
+    cur.dGov  = (cur.gov  != null && prev.gov  != null) ? cur.gov  - prev.gov  : null;
+    cur.dNfa  = (cur.nfa  != null && prev.nfa  != null) ? cur.nfa  - prev.nfa  : null;
+  }
+  MONEY[iso] = out;
+}
+function moneyAt(iso, y){ return (MONEY[iso] || {})[y] || null; }
+
+function currencyOf(iso){ return CURRENCIES[iso] || {code:"–", name:"–", symbol:""}; }
+const CCY_COLORS = {
+  USD:"#34d399", EUR:"#60a5fa", CNY:"#f87171", JPY:"#fbbf24", GBP:"#c084fc",
+  INR:"#fb923c", BRL:"#4ade80", RUB:"#f472b6", KRW:"#22d3ee", AUD:"#a3e635",
+  CAD:"#fca5a5", MXN:"#fdba74", CHF:"#e879f9", TRY:"#fde047", IDR:"#2dd4bf",
+  SGD:"#93c5fd", HKD:"#f9a8d4", SEK:"#bef264", NOK:"#fca5a5", DKK:"#f0abfc",
+  ZAR:"#facc15", NGN:"#86efac", SAR:"#67e8f9", AED:"#a5b4fc", PLN:"#fdba74",
+};
+function ccyColor(code){ return CCY_COLORS[code] || "#94a3b8"; }
+
+function currencyAggregates(y){
+  const agg = {};
+  for (const iso of ISO_LIST){
+    const m = moneyAt(iso, y);
+    if (!m) continue;
+    const c = currencyOf(iso);
+    const a = agg[c.code] || (agg[c.code] = {code:c.code, name:c.name, symbol:c.symbol,
+      countries:[], m2:0, minted:0, priv:0, gov:0, nfa:0});
+    a.countries.push(iso);
+    a.m2 += m.m2;
+    if (m.minted != null) a.minted += m.minted;
+    if (m.dPriv != null) a.priv += m.dPriv;
+    if (m.dGov != null) a.gov += m.dGov;
+    if (m.dNfa != null) a.nfa += m.dNfa;
+  }
+  return Object.values(agg).sort((a,b) => b.m2 - a.m2);
+}
+function tradeYearFor(y){
+  const ys = TRADE.years;
+  let best = ys[0];
+  for (const t of ys) if (t <= y) best = t;
+  return best;
+}
+
+/* ------------------------------------------------------------------- state */
+let year = 2024;
+let selectedCountry = null;
+let selectedCurrency = null;
+let playing = null;
+let showMoney = true;
+let showTrade = true;
+
+const $ = id => document.getElementById(id);
+const tip = $("tooltip");
+
+/* -------------------------------------------------------------------- globe */
+const canvas = $("globe");
+const ctx = canvas.getContext("2d");
+let W = 800, H = 500, cx = 400, cy = 250, R = 200;
+let rotLon = -20, rotLat = 18, zoom = 1;
+let dragging = false, lastX = 0, lastY = 0;
+
+const geo = WORLD.features.map(f => ({
+  iso: f.iso, name: f.name, region: f.region,
+  rings: f.rings.map(ring => ring.map(([lon, lat]) => {
+    const la = lat * Math.PI / 180, lo = lon * Math.PI / 180;
+    return [Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la)];
+  })),
+}));
+
+function resize(){
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  W = Math.max(320, Math.floor(rect.width - 16));
+  H = Math.round(Math.min(640, Math.max(360, W * 0.60)));
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  canvas.style.height = H + "px";
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cx = W / 2; cy = H / 2;
+  R = Math.min(W, H) * 0.44 * zoom;
+}
+window.addEventListener("resize", () => { resize(); });
+
+function viewBasis(){
+  const lo = rotLon * Math.PI / 180, la = rotLat * Math.PI / 180;
+  const slo = Math.sin(lo), clo = Math.cos(lo), sla = Math.sin(la), cla = Math.cos(la);
+  return {
+    e1: [-slo, clo, 0],
+    e2: [-sla * clo, -sla * slo, cla],
+    v:  [cla * clo, cla * slo, sla],
+  };
+}
+const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+
+function projectPoint(p, basis){
+  const X = dot(p, basis.e1), Y = dot(p, basis.e2), Z = dot(p, basis.v);
+  return [cx + R * X, cy - R * Y, Z];
+}
+
+/* particles */
+const particles = [];
+let tradePhase = 0;
+let lastTime = 0;
+
+function mintWeightTable(y){
+  // cumulative distribution of positive money creation, for weighted sampling
+  const items = [];
+  let total = 0;
+  for (const iso of ISO_LIST){
+    const m = moneyAt(iso, y);
+    if (!m || m.minted == null || m.minted <= 0) continue;
+    total += m.minted;
+    items.push([iso, m]);
+  }
+  return {items, total};
+}
+function pickWeighted(table, rnd){
+  let acc = 0;
+  const target = rnd * table.total;
+  for (const [iso, m] of table.items){
+    acc += m.minted;
+    if (acc >= target) return [iso, m];
+  }
+  return table.items[table.items.length - 1] || null;
+}
+
+function spawnMintParticle(table, rnd){
+  const pick = pickWeighted(table, rnd);
+  if (!pick) return;
+  const [iso, m] = pick;
+  const c = COUNTRIES[iso];
+  if (!c || c.lat == null) return;
+  const la = c.lat * Math.PI / 180, lo = c.lon * Math.PI / 180;
+  const base = [Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la)];
+  let dest = "u", color = "#a78bfa";
+  const shares = [
+    ["p", m.dPriv, "#2dd4bf"],
+    ["g", m.dGov, "#fbbf24"],
+    ["f", m.dNfa, "#60a5fa"],
+  ].filter(s => s[1] != null && s[1] > 0);
+  const sum = shares.reduce((a, s) => a + s[1], 0);
+  if (sum > 0){
+    let acc = 0, target = rnd * sum;
+    for (const [d, w, col] of shares){
+      acc += w;
+      if (acc >= target){ dest = d; color = col; break; }
+    }
+  }
+  particles.push({base, color, age: 0, life: 1.4 + rnd * 1.2, speed: 0.25 + rnd * 0.3});
+}
+
+function drawGraticule(basis){
+  ctx.strokeStyle = "rgba(148,163,184,0.10)";
+  ctx.lineWidth = 0.6;
+  for (let lat = -60; lat <= 80; lat += 20){
+    ctx.beginPath();
+    let started = false;
+    for (let lon = -180; lon <= 180; lon += 4){
+      const la = lat * Math.PI / 180, lo = lon * Math.PI / 180;
+      const [x, y, z] = projectPoint([Math.cos(la)*Math.cos(lo), Math.cos(la)*Math.sin(lo), Math.sin(la)], basis);
+      if (z < 0){ started = false; continue; }
+      if (!started){ ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  for (let lon = -180; lon < 180; lon += 20){
+    ctx.beginPath();
+    let started = false;
+    for (let lat = -85; lat <= 85; lat += 3){
+      const la = lat * Math.PI / 180, lo = lon * Math.PI / 180;
+      const [x, y, z] = projectPoint([Math.cos(la)*Math.cos(lo), Math.cos(la)*Math.sin(lo), Math.sin(la)], basis);
+      if (z < 0){ started = false; continue; }
+      if (!started){ ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+}
+
+function addRing(ring, basis){
+  let started = false, visible = 0;
+  for (const p of ring){
+    const X = dot(p, basis.e1), Y = dot(p, basis.e2), Z = dot(p, basis.v);
+    let sx = X, sy = Y;
+    if (Z >= 0){ visible++; }
+    else {
+      const n = Math.hypot(X, Y) || 1;
+      sx = X / n; sy = Y / n;
+    }
+    const px = cx + R * sx, py = cy - R * sy;
+    if (!started){ ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+  }
+  if (started) ctx.closePath();
+  return visible;
+}
+
+function drawGlobe(basis, t){
+  // ocean
+  const g = ctx.createRadialGradient(cx - R*0.35, cy - R*0.4, R*0.1, cx, cy, R*1.05);
+  g.addColorStop(0, "#122c3d");
+  g.addColorStop(0.55, "#0c1d2b");
+  g.addColorStop(1, "#060d15");
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  ctx.fillStyle = g;
+  ctx.fill();
+
+  // rim glow
+  const glow = ctx.createRadialGradient(cx, cy, R * 0.96, cx, cy, R * 1.14);
+  glow.addColorStop(0, "rgba(94,234,212,0.16)");
+  glow.addColorStop(1, "rgba(94,234,212,0)");
+  ctx.beginPath();
+  ctx.arc(cx, cy, R * 1.14, 0, Math.PI * 2);
+  ctx.fillStyle = glow;
+  ctx.fill();
+
+  drawGraticule(basis);
+
+  // select highlight set
+  let highlight = null;
+  if (selectedCountry) highlight = new Set([selectedCountry]);
+  else if (selectedCurrency) highlight = new Set(
+    ISO_LIST.filter(iso => currencyOf(iso).code === selectedCurrency));
+
+  for (const country of geo){
+    ctx.beginPath();
+    let any = false;
+    for (const ring of country.rings) if (addRing(ring, basis) > 0) any = true;
+    if (!any) continue;
+    const hl = highlight && highlight.has(country.iso);
+    ctx.fillStyle = hl ? "rgba(94,234,212,0.55)" : "rgba(38,54,72,0.92)";
+    ctx.fill("evenodd");
+    ctx.strokeStyle = hl ? "#5eead4" : "rgba(11,15,23,0.9)";
+    ctx.lineWidth = hl ? 1.1 : 0.5;
+    ctx.stroke();
+  }
+
+  // terminator-ish shading at the rim for depth
+  const shade = ctx.createRadialGradient(cx, cy, R * 0.55, cx, cy, R);
+  shade.addColorStop(0, "rgba(0,0,0,0)");
+  shade.addColorStop(1, "rgba(0,0,0,0.42)");
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  ctx.fillStyle = shade;
+  ctx.fill();
+}
+
+/* great-circle arcs */
+function unitOf(iso){
+  const c = COUNTRIES[iso];
+  if (!c || c.lat == null) return null;
+  const la = c.lat * Math.PI / 180, lo = c.lon * Math.PI / 180;
+  return [Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la)];
+}
+function slerp(a, b, f){
+  let o = Math.acos(Math.max(-1, Math.min(1, dot(a, b))));
+  if (o < 1e-6) return a.slice();
+  const so = Math.sin(o);
+  return [0,1,2].map(i =>
+    (Math.sin((1 - f) * o) / so) * a[i] + (Math.sin(f * o) / so) * b[i]);
+}
+function arcPoint(a, b, f, lift){
+  const p = slerp(a, b, f);
+  const alt = 1 + lift * Math.sin(Math.PI * f);
+  return [p[0] * alt, p[1] * alt, p[2] * alt];
+}
+function drawArc(a, b, basis, opts){
+  const om = Math.acos(Math.max(-1, Math.min(1, dot(a, b))));
+  const lift = 0.04 + 0.14 * om / Math.PI;
+  const N = Math.max(12, Math.round(om * 24));
+  ctx.beginPath();
+  let started = false;
+  for (let i = 0; i <= N; i++){
+    const p = arcPoint(a, b, i / N, lift);
+    const [x, y, z] = projectPoint(p, basis);
+    if (z <= 0.01){ started = false; continue; }
+    if (!started){ ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = opts.color;
+  ctx.globalAlpha = opts.alpha;
+  ctx.lineWidth = opts.width;
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+}
+
+function tradeFlowsFor(y){
+  return TRADE.byYear[tradeYearFor(y)] || [];
+}
+
+function drawTrade(basis){
+  const flows = tradeFlowsFor(year);
+  if (!flows.length) return;
+  const maxV = flows[0][2];
+  const draw = flows.slice(0, 90);
+  for (const [exp, imp, v] of draw){
+    const a = unitOf(exp), b = unitOf(imp);
+    if (!a || !b) continue;
+    const code = currencyOf(exp).code;
+    const related = !selectedCurrency && !selectedCountry ||
+      exp === selectedCountry || imp === selectedCountry ||
+      (selectedCurrency && (currencyOf(exp).code === selectedCurrency || currencyOf(imp).code === selectedCurrency));
+    const col = ccyColor(code);
+    drawArc(a, b, basis, {
+      color: col,
+      alpha: related ? 0.16 + 0.25 * v / maxV : 0.03,
+      width: related ? 0.6 + 1.6 * v / maxV : 0.4,
+    });
+    // moving particles along the arc
+    const om = Math.acos(Math.max(-1, Math.min(1, dot(a, b))));
+    const lift = 0.04 + 0.14 * om / Math.PI;
+    for (let k = 0; k < 2; k++){
+      const f = (tradePhase * (0.5 + 0.4 * v / maxV) + k * 0.5 + exp.length * 0.13) % 1;
+      const p = arcPoint(a, b, f, lift);
+      const [x, y, z] = projectPoint(p, basis);
+      if (z <= 0.02) continue;
+      ctx.beginPath();
+      ctx.arc(x, y, related ? 1.6 + 1.6 * v / maxV : 0.8, 0, Math.PI * 2);
+      ctx.fillStyle = col;
+      ctx.globalAlpha = related ? 0.9 : 0.15;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+  }
+}
+
+function drawParticles(basis, dt){
+  if (showMoney){
+    const table = mintWeightTable(year);
+    if (table.total > 0){
+      const rnd = Math.random;
+      const rate = 90; // particles per second
+      let n = rate * dt;
+      while (n >= 1){ spawnMintParticle(table, rnd); n--; }
+      if (Math.random() < n) spawnMintParticle(table, rnd);
+    }
+  }
+  for (let i = particles.length - 1; i >= 0; i--){
+    const p = particles[i];
+    p.age += dt;
+    if (p.age >= p.life){ particles.splice(i, 1); continue; }
+    const f = p.age / p.life;
+    const alt = 1 + p.speed * f;
+    const pos = [p.base[0] * alt, p.base[1] * alt, p.base[2] * alt];
+    const [x, y, z] = projectPoint(pos, basis);
+    if (z <= 0) continue;
+    const alpha = (1 - f) * 0.9;
+    ctx.beginPath();
+    ctx.arc(x, y, 1.1 + 1.8 * (1 - f), 0, Math.PI * 2);
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = alpha;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  if (particles.length > 1200) particles.splice(0, particles.length - 1200);
+}
+
+let last = 0;
+function frame(ts){
+  const dt = Math.min(0.05, (ts - last) / 1000 || 0.016);
+  last = ts;
+  if (!dragging) rotLon += 3.5 * dt;   // slow spin
+  tradePhase = (tradePhase + dt * 0.18) % 1;
+
+  const basis = viewBasis();
+  ctx.clearRect(0, 0, W, H);
+  drawGlobe(basis);
+  if (showTrade) drawTrade(basis);
+  drawParticles(basis, dt);
+  requestAnimationFrame(frame);
+}
+
+canvas.addEventListener("mousedown", e => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+window.addEventListener("mouseup", () => { dragging = false; });
+window.addEventListener("mousemove", e => {
+  if (!dragging) return;
+  rotLon -= (e.clientX - lastX) * 0.35;
+  rotLat = Math.max(-70, Math.min(70, rotLat + (e.clientY - lastY) * 0.30));
+  lastX = e.clientX; lastY = e.clientY;
+});
+canvas.addEventListener("wheel", e => {
+  e.preventDefault();
+  zoom = Math.max(0.7, Math.min(1.8, zoom * (e.deltaY < 0 ? 1.08 : 0.93)));
+  R = Math.min(W, H) * 0.44 * zoom;
+}, {passive: false});
+
+// click: find the country under the pointer
+canvas.addEventListener("click", e => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+  const basis = viewBasis();
+  let best = null, bestZ = 0;
+  for (const country of geo){
+    for (const ring of country.rings){
+      for (let i = 0; i < ring.length; i++){
+        const [x, y, z] = projectPoint(ring[i], basis);
+        if (z <= 0) continue;
+        const dist = Math.hypot(x - mx, y - my);
+        if (dist < 12 && z > bestZ){ bestZ = z; best = country.iso; }
+      }
+    }
+  }
+  if (best) selectCountry(best);
+});
+
+/* ------------------------------------------------------------------- panel */
+function selectCountry(iso){
+  selectedCountry = selectedCountry === iso ? null : iso;
+  if (selectedCountry) selectedCurrency = null;
+  renderPanel();
+}
+function selectCurrency(code){
+  selectedCurrency = selectedCurrency === code ? null : code;
+  if (selectedCurrency) selectedCountry = null;
+  renderPanel();
+}
+function statCard(k, v, n){
+  return "<div class='stat'><div class='k'>" + k + "</div><div class='v'>" + v +
+         "</div><div class='n'>" + n + "</div></div>";
+}
+function renderStats(){
+  const agg = currencyAggregates(year);
+  let m2 = 0, minted = 0, n = 0;
+  for (const iso of ISO_LIST){
+    const m = moneyAt(iso, year);
+    if (!m) continue;
+    n++;
+    m2 += m.m2;
+    if (m.minted != null) minted += m.minted;
+  }
+  const top = agg[0];
+  $("stats").innerHTML =
+    statCard("Broad money", fmtMoney(m2), "in " + n + " reporting countries · " + year) +
+    statCard("Money created", fmtMoney(minted), "net change in broad money, US$") +
+    statCard("Largest currency", top ? top.code : "–", top ? fmtMoney(top.m2) + " · " + top.name : "") +
+    statCard("Currencies", agg.length, "with monetary data this year");
+  $("coverage").textContent = n + " of " + ISO_LIST.length + " countries report broad money for " + year;
+}
+function destRows(m){
+  const parts = [
+    ["Firms &amp; households", m.dPriv, "var(--private)"],
+    ["Government", m.dGov, "var(--gov)"],
+    ["Foreign assets", m.dNfa, "var(--foreign)"],
+  ];
+  const known = parts.some(p => p[1] != null);
+  if (!known){
+    return {bar: "<div class='u' style='width:100%'></div>", rows:
+      "<div class='row'><span>No monetary breakdown</span><b>" + fmtMoney(m.minted) + "</b></div>"};
+  }
+  const pos = parts.map(p => [p[0], Math.max(0, p[1] || 0), p[2]]);
+  const tot = pos.reduce((a, p) => a + p[1], 0) || 1;
+  const bar = pos.map(p => "<div style='width:" + (100 * p[1] / tot) + "%;background:" + p[2] + "'></div>").join("");
+  const rows = parts.map(p =>
+    "<div class='row'><span>" + p[0] + "</span><b class='" + (p[1] < 0 ? "neg" : "") + "'>" +
+    (p[1] == null ? "–" : fmtMoney(p[1])) + "</b></div>").join("");
+  return {bar, rows};
+}
+function renderPanel(){
+  const panel = $("panel");
+  if (selectedCountry){
+    const iso = selectedCountry, c = COUNTRIES[iso], cur = currencyOf(iso);
+    const m = moneyAt(iso, year);
+    if (!m){
+      panel.innerHTML =
+        "<div class='panel-head'><span class='big'>" + c.name + "</span>" +
+        "<button class='ghost' id='back'>back</button></div>" +
+        "<div class='panel-sub'>No broad-money data for " + year + ".</div>";
+      $("back").addEventListener("click", () => selectCountry(iso));
+      return;
+    }
+    const growth = m.minted != null && m.m2 - m.minted > 0 ? m.minted / (m.m2 - m.minted) : null;
+    const d = destRows(m);
+    const flows = tradeFlowsFor(year);
+    const tys = tradeYearFor(year);
+    const sells = flows.filter(f => f[0] === iso).slice(0, 5);
+    const buys = flows.filter(f => f[1] === iso).slice(0, 5);
+    const tradeList = (arr, which) => arr.map(([e, i, v]) => {
+      const other = which === "exp" ? i : e;
+      return "<div class='list-row' data-iso='" + other + "'><span class='nm'><i style='background:" +
+        ccyColor(currencyOf(other).code) + "'></i>" + (COUNTRIES[other]?.name || other) +
+        "</span><span class='vv'>" + fmtMoney(v * 1e6) + "</span></div>";
+    }).join("") || "<div class='note'>no data</div>";
+    panel.innerHTML =
+      "<div class='panel-head'><span class='big'>" + c.name +
+        "<span class='ccy'><span class='sym'>" + (cur.symbol || cur.code) + "</span>" + cur.code + "</span></span>" +
+        "<button class='ghost' id='back'>back</button></div>" +
+      "<div class='panel-sub'>Broad money <b>" + fmtMoney(m.m2) + "</b> · " +
+        (growth == null ? "–" : (growth >= 0 ? "+" : "") + fmtPct(growth * 100)) + " this year" +
+        (m.minted == null ? "" : " · <b>" + fmtMoney(m.minted) + "</b> created") + "</div>" +
+      "<div class='mini-title'>Where this year's new money went</div>" +
+      "<div class='split'>" + d.bar + "</div>" +
+      "<div class='dest-legend'>" + d.rows + "</div>" +
+      "<div class='kv'><span>Money / GDP</span><b>" + fmtPct(100 * m.m2 / m.gdp) + "</b>" +
+        "<span>FX reserves</span><b>" + (m.res == null ? "–" : fmtMoney(m.res)) + "</b></div>" +
+      "<div class='mini-title'>Trading partners · " + tys + "</div>" +
+      "<div class='list-row' style='cursor:default;color:var(--muted)'><span class='nm'>Sells to</span></div>" +
+      tradeList(sells, "exp") +
+      "<div class='list-row' style='cursor:default;color:var(--muted)'><span class='nm'>Buys from</span></div>" +
+      tradeList(buys, "imp") +
+      "<div class='note'>Money stock converted to US$ with current GDP. The split is the monetary-survey identity " +
+        "M2 = domestic credit + net foreign assets; the government part is net domestic credit minus credit to the private sector. " +
+        "Trade covers reporting countries only.</div>";
+    $("back").addEventListener("click", () => selectCountry(iso));
+    panel.querySelectorAll(".list-row[data-iso]").forEach(el =>
+      el.addEventListener("click", () => selectCountry(el.dataset.iso)));
+    return;
+  }
+  if (selectedCurrency){
+    const agg = currencyAggregates(year).find(a => a.code === selectedCurrency);
+    if (!agg){ selectedCurrency = null; renderPanel(); return; }
+    const rows = agg.countries
+      .map(iso => ({iso, m: moneyAt(iso, year)})).filter(x => x.m)
+      .sort((a, b) => b.m.m2 - a.m.m2).slice(0, 10)
+      .map(x => "<div class='list-row' data-iso='" + x.iso + "'><span class='nm'>" +
+        COUNTRIES[x.iso].name + "</span><span class='vv'>" + fmtMoney(x.m.m2) + "</span></div>").join("");
+    panel.innerHTML =
+      "<div class='panel-head'><span class='big'>" + agg.name +
+        "<span class='ccy'><span class='sym'>" + (agg.symbol || agg.code) + "</span>" + agg.code + "</span></span>" +
+        "<button class='ghost' id='back'>back</button></div>" +
+      "<div class='panel-sub'><b>" + agg.countries.length + "</b> countries · broad money <b>" +
+        fmtMoney(agg.m2) + "</b> · <b>" + fmtMoney(agg.minted) + "</b> created this year</div>" +
+      "<div class='kv'><span>To firms &amp; households</span><b>" + fmtMoney(agg.priv) + "</b>" +
+        "<span>To government</span><b>" + fmtMoney(agg.gov) + "</b>" +
+        "<span>To foreign assets</span><b>" + fmtMoney(agg.nfa) + "</b></div>" +
+      "<div class='mini-title'>Largest holders of this currency</div>" + rows +
+      "<div class='note'>The same currency can be issued by several countries (e.g. the euro or the CFA franc); " +
+        "each country's own money stock is shown.</div>";
+    $("back").addEventListener("click", () => selectCurrency(agg.code));
+    panel.querySelectorAll(".list-row[data-iso]").forEach(el =>
+      el.addEventListener("click", () => selectCountry(el.dataset.iso)));
+    return;
+  }
+
+  // world: currencies ranked by money stock
+  const agg = currencyAggregates(year).slice(0, 12);
+  const max = agg.length ? agg[0].m2 : 1;
+  const rows = agg.map(a =>
+    "<div class='list-row' data-ccy='" + a.code + "'><span class='nm'><i style='background:" +
+      ccyColor(a.code) + "'></i>" + a.name + " <span style='color:var(--dim)'>" + a.code + "</span></span>" +
+      "<span class='vv'>" + fmtMoney(a.m2) + "</span></div>").join("");
+  panel.innerHTML =
+    "<div class='panel-head'><span class='big'>Currencies</span><span class='ccy'>" + year + "</span></div>" +
+    "<div class='panel-sub'>Broad money by currency · click to highlight its countries</div>" +
+    "<div class='mini-title'>Largest money stocks</div>" + rows +
+    "<div class='mini-title'>How to read the globe</div>" +
+    "<div class='note'>Each country's money stock is split into credit to firms &amp; households (teal), claims on government (amber) " +
+      "and net foreign assets (blue). Particles rise from each country in proportion to the money it created this year. " +
+      "Trade particles travel from exporters to importers, coloured by the exporter's currency.</div>";
+  panel.querySelectorAll(".list-row[data-ccy]").forEach(el =>
+    el.addEventListener("click", () => selectCurrency(el.dataset.ccy)));
+}
+
+/* ---------------------------------------------------------------- controls */
+const yearInput = $("year");
+yearInput.addEventListener("input", () => { year = YEARS[+yearInput.value]; stopPlay(); renderAll(); });
+$("play").addEventListener("click", togglePlay);
+$("toggleMoney").addEventListener("change", e => { showMoney = e.target.checked; });
+$("toggleTrade").addEventListener("change", e => { showTrade = e.target.checked; });
+
+function togglePlay(){
+  if (playing){ stopPlay(); return; }
+  let i = YEARS.indexOf(year);
+  if (i >= YEARS.length - 1) i = 0;
+  $("play").textContent = "❚❚";
+  playing = setInterval(() => {
+    if (i >= YEARS.length - 1){ stopPlay(); return; }
+    i++;
+    year = YEARS[i];
+    yearInput.value = i;
+    renderAll();
+  }, 900);
+}
+function stopPlay(){
+  if (!playing) return;
+  clearInterval(playing);
+  playing = null;
+  $("play").textContent = "▶";
+}
+
+function renderAll(){
+  $("yearLabel").textContent = year;
+  yearInput.value = YEARS.indexOf(year);
+  renderStats();
+  renderPanel();
+}
+
+/* -------------------------------------------------------------------- init */
+resize();
+renderAll();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

@@ -30,6 +30,10 @@ INDICATORS = {
     "bottom10": "SI.DST.FRST.10",         # income share of the poorest 10%
     "poverty": "SI.POV.DDAY",             # poverty headcount, $2.15/day
     "gdp_pc_real": "NY.GDP.PCAP.KD",      # GDP per capita, constant 2015 US$
+    # money creation (monetary survey identity: M2 = domestic credit + foreign assets)
+    "broad_money": "FM.LBL.BMNY.GD.ZS",       # broad money, % of GDP
+    "net_domestic_credit": "FS.AST.DOMS.GD.ZS", # net domestic credit, % of GDP
+    "reserves": "FI.RES.TOTL.CD",             # total reserves, US$
     # resources
     "resource_rents": "NY.GDP.TOTL.RT.ZS", # natural resource rents, % GDP
     "fuel_exports": "TX.VAL.FUEL.ZS.UN",   # fuel exports, % merchandise
